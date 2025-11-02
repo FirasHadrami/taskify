@@ -1,0 +1,12 @@
+{
+  "name": "Taskify – Your To-Do List",
+  "short_name": "Taskify",
+  "description": "A clean, offline to-do list with filters, dark mode, and local persistence.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

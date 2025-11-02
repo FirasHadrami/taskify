@@ -1,0 +1,341 @@
+/*
+  Taskify – Your To-Do List
+  Simple, clean, centered UI with light/dark themes and subtle animations
+*/
+
+:root {
+  --bg: #f6f7fb;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --muted: #667085;
+  --primary: #4f46e5;
+  --primary-contrast: #ffffff;
+  --accent: #22c55e;
+  --danger: #ef4444;
+  --border: #e5e7eb;
+  --shadow: 0 12px 30px rgba(17, 24, 39, 0.08);
+  --radius: 14px;
+  --ring: color-mix(in oklab, var(--primary), transparent 70%);
+  --ring-strong: color-mix(in oklab, var(--primary), white 18%);
+  --elev: 0 6px 18px rgba(2,6,23,0.12);
+  --duration-fast: .12s;
+  --duration: .18s;
+}
+
+/* Dark theme overrides */
+[data-theme="dark"] {
+  --bg: #0b1020;
+  --card-bg: #121a2b;
+  --text: #e5e7eb;
+  --muted: #9aa4b2;
+  --primary: #7c83ff;
+  --primary-contrast: #0b1020;
+  --accent: #34d399;
+  --danger: #f87171;
+  --border: #1f2a3d;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Base */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  color: var(--text);
+  background: radial-gradient(1200px 800px at 70% -20%, rgba(79, 70, 229, 0.10), transparent 60%),
+              radial-gradient(900px 700px at -10% 110%, rgba(34, 197, 94, 0.10), transparent 60%),
+              var(--bg);
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: 24px;
+}
+
+/* App card */
+.app {
+  width: 100%;
+  max-width: 640px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px 20px 14px;
+  position: relative;
+  overflow: clip;
+}
+
+/* Subtle gradient border effect */
+.app::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: calc(var(--radius) + 2px);
+  background: conic-gradient(from 180deg at 50% 50%, color-mix(in oklab, var(--primary), transparent 65%), color-mix(in oklab, var(--accent), transparent 65%), color-mix(in oklab, var(--primary), transparent 65%));
+  z-index: -1;
+  filter: blur(10px);
+  opacity: .35;
+}
+
+.app__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.header-actions { display: inline-flex; gap: 8px; }
+
+h1 {
+  font-size: 22px;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* Inputs and buttons */
+.composer {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+#new-task-input {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+#new-task-input::placeholder { color: var(--muted); }
+#new-task-input:focus {
+  border-color: var(--ring-strong);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+button {
+  border: none;
+  border-radius: 12px;
+  background: #e9eaf6;
+  color: #3730a3;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: transform var(--duration-fast) ease, background var(--duration) ease, opacity var(--duration) ease, box-shadow var(--duration) ease;
+}
+button:hover { transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+button:disabled { opacity: .6; cursor: not-allowed; }
+
+button.primary {
+  background: var(--primary);
+  color: var(--primary-contrast);
+  box-shadow: 0 6px 16px color-mix(in oklab, var(--primary), transparent 75%);
+}
+button.primary:hover {
+  background: color-mix(in oklab, var(--primary), white 8%);
+  box-shadow: 0 8px 18px color-mix(in oklab, var(--primary), transparent 70%);
+}
+
+.icon-btn {
+  aspect-ratio: 1 / 1;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.icon-btn:hover { color: var(--text); background: rgba(127, 135, 255, 0.08); }
+.icon-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--ring); border-color: var(--ring-strong); }
+
+/* Task list */
+.task-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: min(60vh, 520px);
+  overflow: auto;
+}
+.task-list[data-drag-disabled="true"] .task-item { cursor: default; }
+
+.task-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--card-bg), transparent 0%);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+  /* Appear animation */
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity var(--duration) ease, transform var(--duration) ease, background var(--duration) ease, border-color var(--duration) ease, box-shadow var(--duration) ease;
+  position: relative;
+}
+.task-item.show { opacity: 1; transform: none; }
+.task-item:hover { border-color: color-mix(in oklab, var(--border), var(--primary) 25%); box-shadow: var(--elev); transform: translateY(-1px); }
+
+/* Accent bar */
+.task-item::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  border-radius: 12px 0 0 12px;
+  background: color-mix(in oklab, var(--primary), transparent 55%);
+  opacity: .0;
+  transition: opacity var(--duration) ease;
+}
+.task-item:hover::before { opacity: 1; }
+
+.task-item .text {
+  color: var(--text);
+  user-select: text;
+  word-break: break-word;
+}
+.task-item.completed { background: color-mix(in oklab, var(--card-bg), var(--muted) 6%); }
+.task-item.completed .text { color: var(--muted); text-decoration: line-through; }
+
+/* Modern checkbox using native accent-color */
+.task-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.delete-btn {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid transparent;
+}
+.delete-btn:hover {
+  background: color-mix(in oklab, var(--danger), transparent 88%);
+  border-color: color-mix(in oklab, var(--danger), transparent 70%);
+}
+
+/* Exit animation for delete */
+.task-item.exit { opacity: 0 !important; transform: translateX(10px) !important; }
+
+/* Footer */
+.app__footer {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.filters { display: flex; gap: 8px; }
+.filter-btn {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+}
+.filter-btn:hover { color: var(--text); }
+.filter-btn.active {
+  color: var(--primary-contrast);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.filter-btn:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--ring); border-color: var(--ring-strong); }
+
+.stats { color: var(--muted); font-size: 13px; }
+
+/* Small screens */
+@media (max-width: 420px) {
+  .app { padding: 16px 14px; }
+  .composer { flex-direction: column; }
+  #new-task-input { width: 100%; }
+  .icon-btn { order: 3; }
+}
+
+/* Empty state */
+.empty-state {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.empty-state[hidden] { display: none !important; }
+.empty-icon { font-size: 32px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.08)); }
+.empty-title { margin: 8px 0 0; font-weight: 600; }
+.empty-hint { margin: 6px 0 0; font-size: 13px; }
+
+/* Inline editing */
+.task-item.editing {
+  background: color-mix(in oklab, var(--card-bg), white 6%);
+}
+.task-edit-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+}
+.task-edit-input:focus {
+  border-color: var(--ring-strong);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+
+/* Drag and drop */
+.task-item { cursor: grab; }
+.task-item:active { cursor: grabbing; }
+.task-item.drag-over { outline: 2px dashed color-mix(in oklab, var(--primary), transparent 40%); }
+
+/* Focus styles for inputs */
+#new-task-input:focus-visible { outline: none; }
+
+/* Custom scrollbars (WebKit/Blink) */
+.task-list::-webkit-scrollbar { width: 10px; }
+.task-list::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--primary), transparent 70%); border-radius: 10px; }
+.task-list::-webkit-scrollbar-track { background: transparent; }
+/* Firefox */
+.task-list { scrollbar-color: color-mix(in oklab, var(--primary), transparent 70%) transparent; scrollbar-width: thin; }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* About dialog */
+dialog::backdrop { background: rgba(2, 6, 23, 0.45); backdrop-filter: blur(2px); }
+dialog {
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+.about-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  min-width: min(90vw, 520px);
+  box-shadow: var(--shadow);
+}
+.about-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.about-header h2 { margin: 0; font-size: 18px; }
+.about-close { background: transparent; border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; cursor: pointer; color: var(--muted); }
+.about-close:hover { color: var(--text); background: rgba(127, 135, 255, 0.08); }
+.about-body { padding: 14px 16px 18px; }
+.about-name { margin: 0 0 10px; }
+.about-links { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.about-links a { color: var(--primary); text-decoration: none; }
+.about-links a:hover { text-decoration: underline; }

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taskify – Your To-Do List</title>
+  <meta name="description" content="Taskify – a clean, offline to-do list app with filters, dark mode, and localStorage. Vanilla HTML/CSS/JS.">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app" aria-labelledby="app-title">
+      <header class="app__header">
+        <h1 id="app-title">Taskify – Your To-Do List</h1>
+        <div class="header-actions">
+          <button id="about-btn" class="icon-btn" aria-label="About Taskify" title="About Taskify">ℹ️</button>
+          <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark/light mode" title="Toggle dark/light mode">🌙</button>
+        </div>
+      </header>
+
+      <section class="composer" aria-label="Add a new task">
+        <input id="new-task-input" type="text" placeholder="Add a new task..." autocomplete="off" />
+        <button id="add-task-btn" class="primary">Add</button>
+      </section>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-icon">🗒️</div>
+        <p class="empty-title">No tasks yet</p>
+        <p class="empty-hint">Add your first task above. You can drag items to reorder and double‑click to edit.</p>
+      </div>
+
+      <ul id="task-list" class="task-list" aria-live="polite" aria-label="Tasks"></ul>
+
+      <footer class="app__footer">
+        <div class="filters" role="tablist" aria-label="Filters">
+          <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button class="filter-btn" data-filter="active" role="tab" aria-selected="false">Active</button>
+          <button class="filter-btn" data-filter="completed" role="tab" aria-selected="false">Completed</button>
+        </div>
+        <div class="actions">
+          <button id="clear-completed-btn" class="icon-btn" title="Clear completed" aria-label="Clear completed tasks">Clear completed</button>
+        </div>
+        <div id="stats" class="stats" aria-live="polite"></div>
+      </footer>
+    </main>
+
+    <!-- About dialog -->
+    <dialog id="about-dialog" aria-labelledby="about-title">
+      <form method="dialog" class="about-card">
+        <header class="about-header">
+          <h2 id="about-title">About Taskify</h2>
+          <button class="about-close" aria-label="Close">✕</button>
+        </header>
+        <section class="about-body">
+          <p class="about-name"><strong>Name:</strong> Firas Hadhrami</p>
+          <ul class="about-links">
+            <li><a href="https://github.com/FirasHadrami/taskify" target="_blank" rel="noopener noreferrer">GitHub Project</a></li>
+          </ul>
+        </section>
+      </form>
+    </dialog>
+
+    <script src="script.js"></script>
+  </body>
+</html>
